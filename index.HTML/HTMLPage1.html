@@ -1,0 +1,369 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Demo Bank — Static</title>
+    <style>
+        :root {
+            --blue: #0b63d4;
+            --light: #f3f8ff
+        }
+
+        body {
+            font-family: Inter,ui-sans-serif,system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+            background: var(--light);
+            color: #0b1220;
+            margin: 0
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 28px auto;
+            padding: 20px
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 16px;
+            box-shadow: 0 6px 18px rgba(11,99,212,0.08);
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px
+        }
+
+        .logo {
+            width: 56px;
+            height: 56px;
+            border-radius: 8px;
+            background: var(--blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 22px
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 20px
+        }
+
+        .muted {
+            color: #6b7280;
+            font-size: 13px
+        }
+
+        .balance {
+            font-weight: 700;
+            font-size: 20px
+        }
+
+        input, button, select {
+            font-size: 14px
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px
+        }
+
+        .transactions {
+            max-height: 360px;
+            overflow: auto;
+            margin-top: 8px
+        }
+
+        .tx {
+            border-radius: 8px;
+            background: var(--light);
+            padding: 8px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between
+        }
+
+        .small {
+            font-size: 13px;
+            color: #374151
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px
+        }
+
+        .btn {
+            background: var(--blue);
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer
+        }
+
+            .btn.ghost {
+                background: transparent;
+                color: var(--blue);
+                border: 1px solid rgba(11,99,212,0.12)
+            }
+
+        .notice {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            width: 300px;
+            background: white;
+            border-radius: 10px;
+            padding: 12px;
+            box-shadow: 0 8px 28px rgba(0,0,0,0.12);
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start
+        }
+
+        .hidden {
+            display: none
+        }
+
+        .form-row {
+            display: flex;
+            gap: 8px
+        }
+
+        .full {
+            grid-column: 1/3
+        }
+
+        @media(max-width:700px) {
+            .grid {
+                grid-template-columns: 1fr
+            }
+
+            .full {
+                grid-column: auto
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <header>
+                <div style="display:flex;gap:12px;align-items:center">
+                    <div class="logo">B</div>
+                    <div>
+                        <h1 id="bankName">DemoBank</h1>
+                        <div class="muted" id="holderName">Demo User</div>
+                    </div>
+                </div>
+                <div style="text-align:right">
+                    <div class="muted">Balance</div>
+                    <div class="balance" id="balance">€0.00</div>
+                </div>
+            </header>
+
+            <div id="mainArea">
+                <!-- Login view -->
+                <div id="loginView">
+                    <div style="display:flex;gap:12px;flex-wrap:wrap">
+                        <div style="flex:1">
+                            <h3>Login (demo)</h3>
+                            <div class="muted">Use demo@demo / demo123 or any non-empty credentials</div>
+                            <div style="margin-top:8px;display:flex;flex-direction:column;gap:8px">
+                                <input id="username" placeholder="username" />
+                                <input id="password" placeholder="password" type="password" />
+                                <div style="display:flex;gap:8px">
+                                    <button class="btn" id="loginBtn">Login</button>
+                                    <button class="btn ghost" id="fillDemo">Fill demo</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="flex:1">
+                            <h3>Demo account overview</h3>
+                            <div style="margin-top:8px">
+                                <div class="small">Bank: <span id="ovBank">DemoBank</span></div>
+                                <div class="small">Holder: <span id="ovHolder">Demo User</span></div>
+                                <div class="small">Savings: <span id="ovSavings">€0.00</span></div>
+                                <div class="small">Date: <span id="ovDate"></span></div>
+                                <div class="actions">
+                                    <button class="btn ghost" id="newDemo">New demo</button>
+                                    <button class="btn ghost" id="resetDemo">Reset demo</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dashboard view -->
+                <div id="dashView" class="hidden">
+                    <div class="grid">
+                        <div class="card" style="padding:12px">
+                            <div class="small">Holder</div>
+                            <div id="dashHolder" style="font-weight:600">Demo User</div>
+                            <div class="small" style="margin-top:8px">Balance</div>
+                            <div id="dashBalance" style="font-weight:700;font-size:18px">€0.00</div>
+                            <div class="small" style="margin-top:8px">Savings</div>
+                            <div id="dashSavings">€0.00</div>
+                            <div class="small" style="margin-top:8px">Date</div>
+                            <div id="dashDate"></div>
+
+                            <div style="margin-top:10px">
+                                <h4>Quick actions</h4>
+                                <div style="margin-top:6px">
+                                    <div class="form-row">
+                                        <input id="toInput" placeholder="to (IBAN/email)" />
+                                        <input id="amountInput" placeholder="amount" />
+                                        <button class="btn" id="sendBtn">Send</button>
+                                    </div>
+                                    <div style="margin-top:8px" class="form-row">
+                                        <input id="saveAmount" placeholder="amount" />
+                                        <button class="btn" id="moveSave">Move to savings</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="card" style="padding:12px">
+                            <div style="display:flex;justify-content:space-between;align-items:center">
+                                <div>
+                                    <h3 style="margin:0">Transaction history</h3>
+                                    <div class="muted">Recent</div>
+                                </div>
+                                <div class="muted" id="txCount">0 items</div>
+                            </div>
+
+                            <div class="transactions" id="txList"></div>
+                        </div>
+
+                        <div class="card full" style="display:flex;justify-content:space-between;align-items:center">
+                            <div>
+                                <button class="btn" id="shareBtn">Create shareable link</button>
+                                <button class="btn ghost" id="exportCSV">Export CSV</button>
+                                <button class="btn ghost" id="logoutBtn">Logout</button>
+                            </div>
+                            <div class="muted">Share link contains only demo state (base64)</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div id="notice" class="notice hidden">
+        <div>
+            <div style="font-weight:600">Notice</div>
+            <div class="small">Your limit will be renewed in 30 days.</div>
+        </div>
+        <button id="closeNotice" style="background:none;border:none;font-size:18px;cursor:pointer">✕</button>
+    </div>
+
+    <script>
+    // Demo static bank app (no backend). All data in memory + localStorage. Share via ?data=BASE64
+    const DEFAULT = {
+      bankName: 'BBVA KANK',
+      holder: 'Alba Perez',
+      balance: 159653.00,
+      savings: 75000.00,
+      transactions: []
+    };
+
+    // Helpers
+    const $ = (id)=>document.getElementById(id);
+    const fmt = (n)=>'€'+n.toLocaleString('fr-FR', {minimumFractionDigits:2, maximumFractionDigits:2});
+    const todayStr = ()=>new Date().toLocaleDateString();
+
+    // Generate fake transactions
+    function genTransactions(seedBalance, count=12){
+      const tx=[]; let bal=seedBalance;
+      const types=['transfer','deposit','withdrawal','savings'];
+      for(let i=0;i<count;i++){
+        const amt = Math.round((Math.random()*2000+10)*100)/100;
+        const type = types[Math.floor(Math.random()*types.length)];
+        const sign = (type==='deposit' || type==='savings')?1:-1;
+        bal = Math.round((bal + sign*amt)*100)/100;
+        tx.push({id:Date.now()+i, date:new Date(Date.now()-i*86400000).toISOString(), type, amount:amt, balanceAfter:bal, desc: type==='transfer'?'Sent transfer': type==='deposit'?'Incoming': type==='savings'?'Moved to savings':'ATM/Withdrawal'});
+      }
+      return tx;
+    }
+
+    // App state
+    let state = loadStateFromUrl() || (JSON.parse(localStorage.getItem('demo_bank')) || (()=>{ const s=JSON.parse(JSON.stringify(DEFAULT)); s.transactions = genTransactions(s.balance); return s; })());
+    let loggedIn=false; let noticeTimer=null; let noticeShown=false;
+
+    // Init UI
+    function init(){
+      // Fill overview
+      $('bankName').textContent = state.bankName;
+      $('holderName').textContent = state.holder;
+      $('ovBank').textContent = state.bankName;
+      $('ovHolder').textContent = state.holder;
+      $('ovSavings').textContent = fmt(state.savings);
+      $('ovDate').textContent = todayStr();
+
+      $('balance').textContent = fmt(state.balance);
+      $('dashBalance').textContent = fmt(state.balance);
+      $('dashSavings').textContent = fmt(state.savings);
+      $('dashHolder').textContent = state.holder;
+      $('dashDate').textContent = todayStr();
+
+      renderTx();
+
+      // Events
+      $('loginBtn').onclick = handleLogin;
+      $('fillDemo').onclick = ()=>{ $('username').value='demo@demo'; $('password').value='demo123'; alert('Demo credentials filled'); };
+      $('newDemo').onclick = ()=>{ state = JSON.parse(JSON.stringify(DEFAULT)); state.transactions = genTransactions(state.balance); persist(); init(); alert('New demo account generated'); };
+      $('resetDemo').onclick = ()=>{ localStorage.removeItem('demo_bank'); state = JSON.parse(JSON.stringify(DEFAULT)); state.transactions = genTransactions(state.balance); persist(); init(); alert('Demo reset'); };
+      $('sendBtn').onclick = ()=>{ const to=$('toInput').value.trim(); const amt=Number($('amountInput').value); if(!to||!amt) return alert('Invalid'); if(amt>state.balance) return alert('Insufficient funds'); const newBal=Math.round((state.balance-amt)*100)/100; const tx={id:Date.now(),date:new Date().toISOString(),type:'transfer',amount:amt,balanceAfter:newBal,desc:'Transfer to '+to}; state.balance=newBal; state.transactions.unshift(tx); persist(); renderTx(); updateBalances(); $('toInput').value=''; $('amountInput').value=''; };
+      $('moveSave').onclick = ()=>{ const amt=Number($('saveAmount').value); if(!amt||amt>state.balance) return alert('Invalid or insufficient'); state.balance = Math.round((state.balance-amt)*100)/100; state.savings = Math.round((state.savings+amt)*100)/100; const tx={id:Date.now(),date:new Date().toISOString(),type:'savings',amount:amt,balanceAfter:state.balance,desc:'Move to savings'}; state.transactions.unshift(tx); persist(); renderTx(); updateBalances(); $('saveAmount').value=''; };
+      $('shareBtn').onclick = ()=>{ const payload = { bankName: state.bankName, holder: state.holder, balance: state.balance, savings: state.savings, transactions: state.transactions.slice(0,50)}; const encoded = btoa(JSON.stringify(payload)); const link = location.origin + location.pathname + '?data='+encoded; navigator.clipboard?.writeText(link); prompt('Shareable link (copied to clipboard):', link); };
+      $('exportCSV').onclick = ()=>{ const csv = toCSV(state.transactions); const blob = new Blob([csv], {type:'text/csv'}); const url = URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='transactions.csv'; a.click(); URL.revokeObjectURL(url); };
+      $('logoutBtn').onclick = ()=>{ logout(); };
+      $('closeNotice').onclick = ()=>{ hideNotice(); };
+
+      // If arrived with data param, show login view but prefilled state (already loaded)
+      if(loadStateFromUrl()){
+        alert('Loaded demo from shared link. Click Login to view.');
+      }
+    }
+
+    function handleLogin(){
+      const u=$('username').value.trim(); const p=$('password').value.trim(); if(!u||!p){ alert('Enter username and password (demo: demo@demo / demo123)'); return; }
+      loggedIn=true; showDashboard(); scheduleNotice();
+    }
+
+    function showDashboard(){ $('loginView').classList.add('hidden'); $('dashView').classList.remove('hidden'); }
+    function logout(){ loggedIn=false; $('loginView').classList.remove('hidden'); $('dashView').classList.add('hidden'); hideNotice(); }
+
+    function renderTx(){ const list = $('txList'); list.innerHTML=''; state.transactions.forEach(tx=>{ const el = document.createElement('div'); el.className='tx'; el.innerHTML = `<div><div class="small">${new Date(tx.date).toLocaleString()}</div><div style="font-weight:600">${tx.desc}</div></div><div style="text-align:right"><div style="font-weight:700">${tx.type==='deposit' || tx.type==='savings' ? '+' : '-'}${fmt(tx.amount)}</div><div class="small">after: ${fmt(tx.balanceAfter)}</div></div>`; list.appendChild(el); }); $('txCount').textContent = state.transactions.length + ' items'; }
+    function updateBalances(){ $('balance').textContent = fmt(state.balance); $('dashBalance').textContent = fmt(state.balance); $('ovSavings').textContent = fmt(state.savings); $('dashSavings').textContent = fmt(state.savings); }
+
+    function persist(){ localStorage.setItem('demo_bank', JSON.stringify(state)); }
+
+    function scheduleNotice(){ if(noticeShown) return; noticeTimer = setTimeout(()=>{ showNotice(); noticeShown=true; }, 60000); }
+    function showNotice(){ $('notice').classList.remove('hidden'); }
+    function hideNotice(){ $('notice').classList.add('hidden'); if(noticeTimer) clearTimeout(noticeTimer); }
+
+    function toCSV(tx){ const hdr='id,date,type,amount,balanceAfter,desc\n'; return hdr + tx.map(t=>`${t.id},"${t.date}",${t.type},${t.amount},${t.balanceAfter},"${t.desc}"`).join('\n'); }
+
+    function loadStateFromUrl(){ try{ const p = new URL(location.href); const d = p.searchParams.get('data'); if(!d) return null; const parsed = JSON.parse(atob(d)); // replace state with parsed
+      state = { bankName: parsed.bankName||DEFAULT.bankName, holder: parsed.holder||DEFAULT.holder, balance: parsed.balance||DEFAULT.balance, savings: parsed.savings||DEFAULT.savings, transactions: parsed.transactions||genTransactions(parsed.balance||DEFAULT.balance) };
+      persist(); return state; } catch(e){ return null; } }
+
+    // Init app
+    init();
+    </script>
+</body>
+</html>
